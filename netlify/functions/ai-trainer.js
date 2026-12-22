@@ -74,7 +74,7 @@ exports.handler = async (event) => {
     });
     const data = await response.json();
     if (!response.ok) {
-      console.error("OpenAI API error", response.status, data && data.error && data.error.type);
+      console.error("OpenAI API error", response.status, data && data.error && data.error.type, data && data.error && data.error.code, data && data.error && typeof data.error.message === "string" ? data.error.message.slice(0, 300) : "");
       return { statusCode: 502, headers, body: JSON.stringify({ error: "Il servizio AI al momento non riesce a rispondere. Riprova tra poco." }) };
     }
     const answer = (data.output || []).flatMap(item => item.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\n").trim();
