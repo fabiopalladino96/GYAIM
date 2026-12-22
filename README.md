@@ -1,22 +1,19 @@
 # AI GYM – Personal Trainer PWA
 
-Prima versione installabile di AI GYM.
+Progressive Web App in italiano, con interfaccia mobile-first.
 
-## Contenuto
-- `index.html`: app web interattiva in italiano
-- `manifest.webmanifest`: configurazione PWA
-- `sw.js`: service worker e cache offline
-- `icons/`: icone dell'app
+## Funzioni
+- Profilo atleta e generazione di una scheda dimostrativa tramite regole locali.
+- Sessione allenamento, timer recupero e statistiche salvate nel browser.
+- Chat AI Trainer tramite Netlify Function e OpenAI Responses API.
 
-## Stato attuale
-Questa versione genera schede dimostrative tramite regole locali. **Non è ancora collegata a un modello AI esterno.**
+## Deploy su Netlify
+1. Collega questa repository a Netlify e pubblica il branch `main`.
+2. In **Site configuration → Environment variables**, aggiungi `OPENAI_API_KEY` con una chiave API OpenAI.
+3. Facoltativamente imposta `OPENAI_MODEL` (default: `gpt-4.1-mini`).
+4. Avvia un nuovo deploy. La funzione è disponibile su `/.netlify/functions/ai-trainer`.
 
-Per integrare una vera AI serve un backend HTTPS con una chiave API custodita lato server. Non inserire mai chiavi segrete nel frontend o nel repository.
+La chiave API deve restare esclusivamente nelle variabili ambiente di Netlify. Non inserirla mai nel codice, nel repository o nel browser. L'uso dell'API è fatturato separatamente da ChatGPT e richiede un account API con billing attivo.
 
-## Installazione su iPhone
-1. Pubblicare la cartella su un hosting HTTPS (ad esempio Netlify).
-2. Aprire l'indirizzo HTTPS in Safari.
-3. Toccare Condividi → Aggiungi alla schermata Home.
-
-## Limiti
-Le statistiche sono salvate localmente sul dispositivo. Non ci sono account, sincronizzazione cloud o backend. Le schede sono indicazioni generali e non sostituiscono valutazioni professionali.
+## Note prima del rilascio pubblico
+La funzione limita dimensione dei messaggi e cronologia, ma per un'app pubblica è ancora necessario aggiungere rate limiting persistente, protezione anti-abuso e monitoraggio dei costi. La chat fornisce informazioni generali e non sostituisce un medico o un professionista qualificato. Le statistiche restano sul dispositivo.
