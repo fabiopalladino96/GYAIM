@@ -44,7 +44,7 @@ exports.handler = async (event) => {
   if (action === "generate_plan") {
     const p=safeProfile(payload.profile);
     instructions="Sei AI GYM, un personal trainer digitale prudente. Crea un programma generale di allenamento in italiano basato sul profilo fornito. Non fare diagnosi, non prescrivere diete o farmaci. Se il profilo indica dolore, infortunio, patologia, gravidanza o limitazioni mediche, non prescrivere esercizi: spiega brevemente che serve prima il parere di un professionista sanitario. Non inventare attrezzatura: per casa usa esercizi a corpo libero o zaino leggero; in palestra usa macchine ed esercizi comuni. Proponi 4-6 esercizi totali, dosi realistiche e indicazioni tecniche concise. La scheda è una singola sessione-tipo, non una pianificazione medica. Rispondi SOLO con JSON valido con chiavi title, summary e plan. plan deve essere un array di oggetti con name, how, dose, muscle. Non inserire testo fuori dal JSON.";
-    input="Crea la scheda per questo profilo: "+JSON.stringify(p); maxOutputTokens=1600;
+    input="Crea la scheda per questo profilo: "+JSON.stringify(p)+". Restituisci il risultato esclusivamente come json valido."; maxOutputTokens=1600;
   } else {
     const message=typeof payload.message === "string" ? payload.message.trim() : "";
     if (!message || message.length>1000) return {statusCode:400,headers,body:JSON.stringify({error:"Scrivi un messaggio (massimo 1000 caratteri)."})};
