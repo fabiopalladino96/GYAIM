@@ -41,12 +41,40 @@
 
     .ai-chat{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}.chat-log{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;margin:12px 0}.chat-msg{padding:11px 13px;border-radius:13px;white-space:pre-wrap;line-height:1.45;font-size:13px;max-width:92%}.chat-msg.user{align-self:flex-end;background:#293b20;color:var(--white)}.chat-msg.assistant{align-self:flex-start;background:#202b23;color:var(--white)}.chat-compose{display:flex;gap:8px;align-items:center}.chat-compose input{min-width:0;flex:1}.chat-compose button{width:auto;margin:0;padding:13px 15px}.chat-status{font-size:12px;color:var(--muted);min-height:18px;margin-top:8px}
     .hidden{display:none!important}
+    body.auth-locked .app,body.auth-locked .tabs{display:none}
+    #authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:var(--bg)}
+    body:not(.auth-locked) #authScreen{display:none}
+    .auth-card{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
+    .auth-card h1{font-size:29px;margin:12px 0}
+    .auth-card .sub{margin-bottom:18px}
+    .auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .auth-actions .btn{margin-top:12px;padding:13px 8px}
+    .auth-status{min-height:42px;margin-top:12px;color:var(--muted);font-size:13px;line-height:1.45}
+    .logout-btn{border:1px solid var(--line);background:#1b261e;color:var(--white);border-radius:20px;padding:8px 11px;font-size:12px;font-weight:750}
     @media(min-width:560px){.app{padding-top:28px}.hero{padding:30px}h1{font-size:40px}}
   </style>
 </head>
-<body>
+<body class="auth-locked">
+<section id="authScreen">
+  <div class="auth-card">
+    <div class="brand"><div class="logo">✦</div> GYAIM</div>
+    <div class="eyebrow" style="margin-top:24px">IL TUO SPAZIO PERSONALE</div>
+    <h1>Accedi o registrati.</h1>
+    <p class="sub">Crea il tuo account per entrare in GYAIM e tenere il tuo percorso personale.</p>
+    <label for="authEmail">Email</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="nome@esempio.it">
+    <label for="authPassword">Password</label>
+    <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Almeno 8 caratteri">
+    <div class="auth-actions">
+      <button class="btn" id="loginBtn" onclick="loginWithEmail()">ACCEDI</button>
+      <button class="btn secondary" id="signupBtn" onclick="signupWithEmail()">REGISTRATI</button>
+    </div>
+    <div id="authStatus" class="auth-status" role="status" aria-live="polite">Caricamento del sistema di accesso…</div>
+    <div class="notice">Registrandoti, riceverai un'email per confermare il tuo indirizzo prima del primo accesso.</div>
+  </div>
+</section>
 <div class="app">
-  <header><div class="brand"><div class="logo">✦</div> AI GYM</div><div class="pill">100% GRATUITA</div></header>
+  <header><div class="brand"><div class="logo">✦</div> AI GYM</div><button id="logoutBtn" class="logout-btn hidden" onclick="logoutUser()">ESCI</button><div class="pill">100% GRATUITA</div></header>
   <main>
     <section id="home" class="screen active">
       <div class="hero"><div class="eyebrow">IL TUO PERSONAL TRAINER DIGITALE</div><h1>Allenati.<br> Cresci. <span style="color:var(--lime)">Superati.</span></h1><div class="sub">Un programma costruito sui tuoi obiettivi, sul tuo livello e sul tempo che hai a disposizione.</div><button class="btn" onclick="show('trainer')">CREA LA MIA SCHEDA →</button></div>
@@ -75,8 +103,48 @@
   </main>
 </div>
 <nav class="tabs"><button class="active" data-screen="home" onclick="show('home')"><span>⌂</span>Home</button><button data-screen="trainer" onclick="show('trainer')"><span>✦</span>AI Trainer</button><button data-screen="workout" onclick="show('workout')"><span>🏋</span>Scheda</button><button data-screen="progress" onclick="show('progress')"><span>↗</span>Progressi</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL='https://ywymxkdzfmyhjvmmdkir.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_wSO8mEsiTKQTYAhBm7KG8g_8BcIjDg5';
+let supabaseClient=null;
 const $=id=>document.getElementById(id);
+function setAuthStatus(message,isError=false){const el=$('authStatus');if(el){el.textContent=message;el.style.color=isError?'#ff9b9b':'var(--muted)'}}
+function enterApp(session){document.body.classList.remove('auth-locked');$('logoutBtn').classList.remove('hidden');if(session?.user?.email)$('logoutBtn').title='Connesso come '+session.user.email}
+function leaveApp(){document.body.classList.add('auth-locked');$('logoutBtn').classList.add('hidden')}
+async function initSupabaseAuth(){
+  try{
+    if(!window.supabase?.createClient)throw new Error('Libreria di accesso non caricata. Controlla la connessione e aggiorna la pagina.');
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+    if(data.session)enterApp(data.session);else{leaveApp();setAuthStatus('Accedi con il tuo account oppure registrati per iniziare.')}
+    supabaseClient.auth.onAuthStateChange((event,session)=>{if(session)enterApp(session);else leaveApp()});
+  }catch(err){leaveApp();setAuthStatus(err.message||'Impossibile inizializzare l’accesso.',true)}
+}
+async function loginWithEmail(){
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||!password){setAuthStatus('Inserisci email e password.',true);return}
+  $('loginBtn').disabled=true;$('signupBtn').disabled=true;setAuthStatus('Accesso in corso…');
+  try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(data.session)enterApp(data.session);setAuthStatus('Accesso effettuato.')}
+  catch(err){setAuthStatus(err.message||'Accesso non riuscito.',true)}
+  finally{$('loginBtn').disabled=false;$('signupBtn').disabled=false}
+}
+async function signupWithEmail(){
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||!password){setAuthStatus('Inserisci email e password.',true);return}
+  if(password.length<8){setAuthStatus('La password deve contenere almeno 8 caratteri.',true);return}
+  $('loginBtn').disabled=true;$('signupBtn').disabled=true;setAuthStatus('Creazione account…');
+  try{
+    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+    if(error)throw error;
+    if(data.session)enterApp(data.session);
+    setAuthStatus(data.session?'Account creato. Benvenuto in GYAIM!':'Account creato! Controlla la tua email e conferma l’indirizzo; poi torna qui per accedere.');
+  }catch(err){setAuthStatus(err.message||'Registrazione non riuscita.',true)}
+  finally{$('loginBtn').disabled=false;$('signupBtn').disabled=false}
+}
+async function logoutUser(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error)setAuthStatus(error.message,true);else{leaveApp();setAuthStatus('Hai effettuato la disconnessione.')}}
+
 const aiHistory=[];
 function addChatMessage(role,text){const log=$('chatLog');const bubble=document.createElement('div');bubble.className='chat-msg '+role;bubble.textContent=text;log.appendChild(bubble);log.scrollTop=log.scrollHeight}
 function getAthleteProfile(){return {age:Number($('age').value||30),days:Number($('days').value),goal:$('goal').value,level:$('level').value,place:$('place').value,limits:$('limits').value.trim().slice(0,300)}}
@@ -92,5 +160,6 @@ function nextExercise(){if(index<plan.length-1){index++;renderExercise();$('done
 function startRest(){let t=60;clearInterval(restInterval);$('timer').textContent=t;restInterval=setInterval(()=>{t--;$('timer').textContent=t;if(t<=0){clearInterval(restInterval);$('timer').textContent='Recupero terminato!';if(navigator.vibrate)navigator.vibrate(150)}},1000)}
 function updateProgress(){$('completed').textContent=localStorage.getItem('completed')||0;$('doneExercises').textContent=localStorage.getItem('doneExercises')||0}
 function resetProgress(){if(confirm('Vuoi azzerare le statistiche salvate su questo dispositivo?')){localStorage.removeItem('completed');localStorage.removeItem('doneExercises');updateProgress()}}
+initSupabaseAuth();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
