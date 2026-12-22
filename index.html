@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="AI GYM - Il tuo allenamento, costruito sui tuoi obiettivi.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>AI GYM</title>
+  <style>
+    :root{--bg:#090d0b;--panel:#141c17;--panel2:#1b261e;--lime:#b7ff35;--muted:#aab7ad;--line:#29352c;--white:#f5f8f4}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+    button,input,select{font:inherit} .app{max-width:680px;margin:auto;padding:18px 16px 28px}
+    header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1.2px;font-size:21px}
+    .logo{width:38px;height:38px;border-radius:12px;background:var(--lime);color:#101510;display:grid;place-items:center;font-size:21px}
+    .pill{font-size:11px;font-weight:800;letter-spacing:.7px;color:var(--lime);border:1px solid #54752a;border-radius:30px;padding:7px 10px}
+    .hero{background:linear-gradient(145deg,#1b2a1e,#111713 70%);border:1px solid #30402f;border-radius:23px;padding:22px;margin-bottom:18px;position:relative;overflow:hidden}
+    .eyebrow{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:1.4px}
+    h1{font-size:32px;line-height:1.06;margin:12px 0} .sub{color:var(--muted);line-height:1.5;font-size:14px}
+    .btn{border:0;border-radius:14px;background:var(--lime);color:#101510;font-weight:850;padding:15px 17px;width:100%;cursor:pointer;margin-top:12px}
+    .btn.secondary{background:#263329;color:var(--white);border:1px solid #3b4b3d}
+    .section-title{font-size:18px;font-weight:850;margin:24px 0 12px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}
+    .tile .emoji{font-size:23px}.tile b{display:block;margin:8px 0 4px}.tile small{color:var(--muted);line-height:1.4}
+    .screen{display:none}.screen.active{display:block}
+    label{display:block;font-size:13px;font-weight:750;margin:14px 0 7px}
+    input,select{width:100%;background:#0e1510;border:1px solid #344237;color:var(--white);padding:13px;border-radius:12px;outline:none}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .exercise{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+    .exercise:last-child{border:0}.num{width:34px;height:34px;border-radius:10px;background:#283728;color:var(--lime);display:grid;place-items:center;font-weight:900;flex-shrink:0}
+    .exercise p{margin:5px 0;color:var(--muted);font-size:13px;line-height:1.4}
+    .tag{font-size:11px;color:var(--lime);font-weight:800}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(9,13,11,.96);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
+    .tabs button{background:none;border:0;color:#849188;flex:1;max-width:150px;font-size:11px;font-weight:750;padding:6px;cursor:pointer}
+    .tabs button span{display:block;font-size:20px;margin-bottom:3px}.tabs button.active{color:var(--lime)}
+    .muted{color:var(--muted)}.notice{font-size:12px;color:#c3d0c5;line-height:1.5;background:#172119;border-radius:12px;padding:12px;margin-top:14px}
+    .progress{height:8px;background:#29352c;border-radius:10px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
+    .hidden{display:none!important}
+    @media(min-width:560px){.app{padding-top:28px}.hero{padding:30px}h1{font-size:40px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand"><div class="logo">✦</div> AI GYM</div><div class="pill">100% GRATUITA</div></header>
+  <main>
+    <section id="home" class="screen active">
+      <div class="hero"><div class="eyebrow">IL TUO PERSONAL TRAINER DIGITALE</div><h1>Allenati.<br> Cresci. <span style="color:var(--lime)">Superati.</span></h1><div class="sub">Un programma costruito sui tuoi obiettivi, sul tuo livello e sul tempo che hai a disposizione.</div><button class="btn" onclick="show('trainer')">CREA LA MIA SCHEDA →</button></div>
+      <div class="section-title">La tua palestra, in tasca</div><div class="grid">
+        <div class="tile"><div class="emoji">🧠</div><b>AI Trainer</b><small>Programmi personalizzati in pochi passaggi.</small></div>
+        <div class="tile"><div class="emoji">🏋️</div><b>Esercizi guidati</b><small>Indicazioni pratiche per eseguire i movimenti.</small></div>
+        <div class="tile"><div class="emoji">⏱️</div><b>Recuperi</b><small>Gestisci le pause tra le serie.</small></div>
+        <div class="tile"><div class="emoji">📈</div><b>Progressi</b><small>Segna gli allenamenti completati.</small></div>
+      </div>
+      <div class="notice">Questa prima versione genera una scheda dimostrativa tramite regole locali: non invia dati a un servizio AI esterno. La connessione a un vero modello AI richiederà un backend sicuro.</div>
+    </section>
+    <section id="trainer" class="screen">
+      <div class="eyebrow">AI TRAINER · PROFILO</div><h1 style="font-size:29px">Costruiamo il tuo piano.</h1><p class="sub">Inserisci qualche informazione per creare una proposta iniziale adatta al tuo livello.</p>
+      <div class="form-grid"><div><label for="age">Età</label><input id="age" type="number" min="16" max="90" value="30"></div><div><label for="days">Giorni a settimana</label><select id="days"><option value="2">2 giorni</option><option value="3" selected>3 giorni</option><option value="4">4 giorni</option><option value="5">5 giorni</option></select></div></div>
+      <label for="goal">Obiettivo principale</label><select id="goal"><option value="massa">Aumentare massa muscolare</option><option value="forza">Aumentare la forza</option><option value="dimagrire">Dimagrire e migliorare la forma</option><option value="benessere">Benessere generale</option></select>
+      <label for="level">Esperienza</label><select id="level"><option value="principiante">Principiante</option><option value="intermedio" selected>Intermedio</option><option value="avanzato">Avanzato</option></select>
+      <label for="place">Dove ti alleni?</label><select id="place"><option value="palestra">Palestra attrezzata</option><option value="casa">A casa, con attrezzatura minima</option></select>
+      <label for="limits">Limitazioni o esercizi da evitare (facoltativo)</label><input id="limits" type="text" placeholder="Es. evitare salti, fastidio al ginocchio">
+      <button class="btn" onclick="generatePlan()">GENERA LA MIA SCHEDA</button><div class="notice">La scheda è una traccia generale, non una valutazione medica o una prescrizione. Se hai dolore, infortuni o condizioni di salute, chiedi indicazioni a un professionista prima di allenarti.</div>
+    </section>
+    <section id="workout" class="screen"><div class="eyebrow">IL TUO PROGRAMMA</div><h1 style="font-size:29px" id="planTitle">La tua scheda</h1><p class="sub" id="planSummary">La tua proposta personalizzata apparirà qui.</p><div id="planContent" class="card"></div><button class="btn" onclick="startSession()">INIZIA ALLENAMENTO</button><button class="btn secondary" onclick="show('trainer')">MODIFICA PROFILO</button></section>
+    <section id="session" class="screen"><div class="eyebrow">ALLENAMENTO IN CORSO</div><h1 style="font-size:29px">Un passo alla volta.</h1><div class="card"><div class="muted" id="sessionCount">Esercizio 1</div><h2 id="sessionName">Squat a corpo libero</h2><p class="sub" id="sessionHow"></p><div class="tag" id="sessionDose"></div><div class="progress"><i id="sessionProgress"></i></div><button class="btn" id="doneBtn" onclick="nextExercise()">COMPLETATO · PROSSIMO →</button><button class="btn secondary" onclick="startRest()">AVVIA RECUPERO 60s</button><div class="section-title" id="timer">60</div><p class="muted">Secondi di recupero</p></div></section>
+    <section id="progress" class="screen"><div class="eyebrow">COSTANZA = RISULTATI</div><h1 style="font-size:29px">I tuoi progressi.</h1><div class="grid"><div class="tile"><div class="muted">Allenamenti completati</div><div id="completed" style="font-size:32px;font-weight:900;color:var(--lime)">0</div></div><div class="tile"><div class="muted">Esercizi completati</div><div id="doneExercises" style="font-size:32px;font-weight:900;color:var(--lime)">0</div></div></div><p class="sub" style="margin-top:16px">I dati vengono salvati localmente su questo dispositivo. In questa versione non c'è ancora sincronizzazione tra dispositivi.</p><button class="btn secondary" onclick="resetProgress()">AZZERA STATISTICHE</button></section>
+  </main>
+</div>
+<nav class="tabs"><button class="active" data-screen="home" onclick="show('home')"><span>⌂</span>Home</button><button data-screen="trainer" onclick="show('trainer')"><span>✦</span>AI Trainer</button><button data-screen="workout" onclick="show('workout')"><span>🏋</span>Scheda</button><button data-screen="progress" onclick="show('progress')"><span>↗</span>Progressi</button></nav>
+<script>
+const $=id=>document.getElementById(id);let plan=[],index=0,restInterval=null;
+const bank={palestra:{massa:[["Pressa","Spingi la pedana senza bloccare le ginocchia; controlla la discesa.","3 × 10–12","Quadricipiti e glutei"],["Chest press","Mantieni le scapole appoggiate e spingi senza slanciare.","3 × 8–12","Petto e tricipiti"],["Lat machine","Porta la barra verso la parte alta del petto senza dondolare.","3 × 10–12","Dorsali"],["Leg curl","Fletti le ginocchia lentamente e controlla il ritorno.","3 × 10–12","Femorali"],["Rematore al cavo","Tira verso l'addome mantenendo il busto stabile.","2 × 10–12","Schiena"],["Plank","Mantieni il corpo allineato e respira regolarmente.","3 × 20–40 sec","Core"]],forza:[["Goblet squat","Scendi mantenendo il busto stabile e le ginocchia in linea con i piedi.","3 × 6–8","Gambe"],["Chest press","Usa un carico gestibile e un movimento controllato.","3 × 6–8","Petto"],["Lat machine","Evita slanci e mantieni il controllo in entrambe le fasi.","3 × 6–8","Dorsali"],["Hip thrust","Estendi le anche senza inarcare la zona lombare.","3 × 8","Glutei"]],dimagrire:[["Camminata inclinata","Ritmo sostenuto ma che consenta di parlare a frasi brevi.","1 × 10 min","Cardio"],["Squat a corpo libero","Scendi solo nel range confortevole, con controllo.","3 × 12","Gambe"],["Chest press","Movimento fluido, senza trattenere il respiro.","3 × 12","Petto"],["Rematore al cavo","Tieni il busto fermo e avvicina le scapole.","3 × 12","Schiena"],["Step-up basso","Sali su un gradino basso e stabile, alternando le gambe.","2 × 10 per lato","Gambe"],["Dead bug","Muovi braccio e gamba opposti mantenendo la schiena stabile.","2 × 8 per lato","Core"]],benessere:[["Leg press leggera","Movimento controllato e senza forzare la profondità.","2 × 12","Gambe"],["Chest press leggera","Scegli un carico facile e mantieni il controllo.","2 × 12","Petto"],["Lat machine leggera","Spalle lontane dalle orecchie e movimento fluido.","2 × 12","Schiena"],["Bird dog","Allunga lentamente braccio e gamba opposti.","2 × 8 per lato","Core"]]},casa:{massa:[["Squat a corpo libero","Scendi lentamente mantenendo i piedi ben appoggiati.","3 × 10–15","Gambe"],["Push-up inclinati","Mani su un supporto stabile; corpo in linea.","3 × 8–12","Petto e tricipiti"],["Rematore con zaino","Usa uno zaino leggero e tira verso il fianco.","3 × 10–12","Schiena"],["Glute bridge","Solleva il bacino contraendo i glutei senza inarcare la schiena.","3 × 12–15","Glutei"],["Plank","Mantieni l'addome attivo e respira.","3 × 20–40 sec","Core"]],forza:[["Squat lento","Usa 3 secondi per scendere e risali con controllo.","3 × 8","Gambe"],["Push-up inclinati","Scegli un'inclinazione che permetta una tecnica pulita.","3 × 6–8","Petto"],["Rematore con zaino","Aumenta il carico solo se riesci a mantenere la schiena stabile.","3 × 8","Schiena"]],dimagrire:[["Marcia sul posto","Ritmo moderato e appoggi morbidi.","3 × 1 min","Cardio"],["Squat a corpo libero","Range confortevole, senza rimbalzi.","3 × 12","Gambe"],["Push-up al muro","Corpo allineato e movimento controllato.","3 × 12","Petto"],["Glute bridge","Spingi attraverso i talloni e controlla la discesa.","3 × 12","Glutei"],["Dead bug","Mantieni la zona lombare stabile.","2 × 8 per lato","Core"]],benessere:[["Sit-to-stand","Alzati da una sedia stabile e siediti lentamente.","2 × 10","Gambe"],["Push-up al muro","Mani al muro all'altezza del petto.","2 × 10","Parte superiore"],["Bird dog","Movimento lento, senza ruotare il bacino.","2 × 8 per lato","Core"]]}};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));if(id==='progress')updateProgress();window.scrollTo(0,0)}
+function generatePlan(){const age=Number($('age').value||30),days=Number($('days').value),goal=$('goal').value,level=$('level').value,place=$('place').value;if(age<16||age>90){alert('Inserisci un’età compresa tra 16 e 90 anni.');return}const names={massa:'Massa muscolare',forza:'Forza',dimagrire:'Dimagrimento e forma',benessere:'Benessere generale'};plan=bank[place][goal].map(x=>({name:x[0],how:x[1],dose:x[2],muscle:x[3]}));if(level==='principiante')plan=plan.slice(0,4).map(x=>({...x,dose:x.dose.replace(/^3/,'2')}));if(level==='avanzato')plan=plan.map(x=>({...x,dose:x.dose.replace(/^2/,'3')}));if($('limits').value.trim())plan=plan.filter(x=>!/(salto|step-up)/i.test(x.name));$('planTitle').textContent=names[goal];$('planSummary').textContent=`${days} giorni a settimana · livello ${level} · ${place==='casa'?'a casa':'in palestra'}. Inizia con carichi gestibili e cura la tecnica.`;$('planContent').innerHTML=plan.map((x,i)=>`<div class="exercise"><div class="num">${i+1}</div><div><b>${x.name}</b><div class="tag">${x.muscle} · ${x.dose}</div><p>${x.how}</p></div></div>`).join('');show('workout')}
+function startSession(){if(!plan.length){show('trainer');return}index=0;renderExercise();show('session')}
+function renderExercise(){const x=plan[index];$('sessionCount').textContent=`Esercizio ${index+1} di ${plan.length}`;$('sessionName').textContent=x.name;$('sessionHow').textContent=x.how;$('sessionDose').textContent=x.dose;$('sessionProgress').style.width=(index/plan.length*100)+'%';$('doneBtn').textContent=index===plan.length-1?'TERMINA ALLENAMENTO ✓':'COMPLETATO · PROSSIMO →'}
+function nextExercise(){if(index<plan.length-1){index++;renderExercise();$('doneExercises').textContent=Number(localStorage.getItem('doneExercises')||0)+1;localStorage.setItem('doneExercises',$('doneExercises').textContent)}else{localStorage.setItem('completed',Number(localStorage.getItem('completed')||0)+1);localStorage.setItem('doneExercises',Number(localStorage.getItem('doneExercises')||0)+1);alert('Allenamento completato! Ottimo lavoro.');show('progress')}}
+function startRest(){let t=60;clearInterval(restInterval);$('timer').textContent=t;restInterval=setInterval(()=>{t--;$('timer').textContent=t;if(t<=0){clearInterval(restInterval);$('timer').textContent='Recupero terminato!';if(navigator.vibrate)navigator.vibrate(150)}},1000)}
+function updateProgress(){$('completed').textContent=localStorage.getItem('completed')||0;$('doneExercises').textContent=localStorage.getItem('doneExercises')||0}
+function resetProgress(){if(confirm('Vuoi azzerare le statistiche salvate su questo dispositivo?')){localStorage.removeItem('completed');localStorage.removeItem('doneExercises');updateProgress()}}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
