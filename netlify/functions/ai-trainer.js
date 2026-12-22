@@ -44,7 +44,7 @@ exports.handler = async (event) => {
   if (action === "generate_plan") {
     const p=safeProfile(payload.profile);
     instructions="Sei AI GYM, un personal trainer digitale prudente. Crea un programma generale di allenamento in italiano basato sul profilo fornito. Non fare diagnosi, non prescrivere diete o farmaci. Se il profilo indica dolore, infortunio, patologia, gravidanza o limitazioni mediche, non prescrivere esercizi: spiega brevemente che serve prima il parere di un professionista sanitario. Non inventare attrezzatura: per casa usa esercizi a corpo libero o zaino leggero; in palestra usa macchine ed esercizi comuni. Proponi 4-6 esercizi totali, dosi realistiche e indicazioni tecniche concise. La scheda è una singola sessione-tipo, non una pianificazione medica. Rispondi SOLO con JSON valido con chiavi title, summary e plan. plan deve essere un array di oggetti con name, how, dose, muscle. Non inserire testo fuori dal JSON.";
-    input="Crea la scheda per questo profilo: "+JSON.stringify(p); maxOutputTokens=900;
+    input="Crea la scheda per questo profilo: "+JSON.stringify(p); maxOutputTokens=1600;
   } else {
     const message=typeof payload.message === "string" ? payload.message.trim() : "";
     if (!message || message.length>1000) return {statusCode:400,headers,body:JSON.stringify({error:"Scrivi un messaggio (massimo 1000 caratteri)."})};
@@ -55,13 +55,13 @@ exports.handler = async (event) => {
     input=transcript; maxOutputTokens=350;
   }
   try {
-    const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":`Bearer ${process.env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({model:process.env.OPENAI_MODEL || "gpt-4.1-mini",instructions,input,store:false,max_output_tokens:maxOutputTokens})});
+    const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":`Bearer ${process.env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({model:process.env.OPENAI_MODEL || "gpt-4.1-mini",instructions,input,store:false,max_output_tokens:maxOutputTokens,...(action === "generate_plan" ? {text:{format:{type:"json_object"}}} : {})})});
     const data=await response.json();
     if (!response.ok) { console.error("OpenAI API error",response.status,data && data.error && data.error.type,data && data.error && data.error.code,data && data.error && typeof data.error.message==="string" ? data.error.message.slice(0,300) : ""); return {statusCode:502,headers,body:JSON.stringify({error:"Il servizio AI al momento non riesce a rispondere. Riprova tra poco."})}; }
     const answer=outputText(data);
     if (!answer) return {statusCode:502,headers,body:JSON.stringify({error:"La risposta AI è vuota. Riprova."})};
     if (action === "generate_plan") {
-      let result; try { result=JSON.parse(answer); } catch { return {statusCode:502,headers,body:JSON.stringify({error:"Non sono riuscito a leggere la scheda generata. Riprova."})}; }
+      let result; try { const cleaned=answer.trim().replace(/^```(?:json)?\\s*/i,"").replace(/\\s*```$/,""); result=JSON.parse(cleaned); } catch { console.error("AI plan JSON parse failed",answer.slice(0,500)); return {statusCode:502,headers,body:JSON.stringify({error:"La risposta AI non è arrivata in formato scheda. Riprova."})}; }
       if (!Array.isArray(result.plan) || result.plan.length<1 || result.plan.length>8) return {statusCode:502,headers,body:JSON.stringify({error:"La scheda generata non è valida. Riprova."})};
       const plan=result.plan.map(item=>({name:String(item.name || "Esercizio").slice(0,80),how:String(item.how || "").slice(0,300),dose:String(item.dose || "").slice(0,80),muscle:String(item.muscle || "Generale").slice(0,60)}));
       return {statusCode:200,headers,body:JSON.stringify({title:String(result.title || "La tua scheda AI").slice(0,80),summary:String(result.summary || "Scheda generata in base al tuo profilo.").slice(0,240),plan})};
