@@ -26,3 +26,6 @@ La chiave API deve restare esclusivamente nelle variabili ambiente di Netlify. N
 **Importante:** il limite per IP in memoria è solo una protezione di base e può azzerarsi quando Netlify riavvia o moltiplica le istanze. Non è un tetto di spesa globale e non garantisce da solo la protezione contro abusi. Prima di un rilascio pubblico su larga scala serve un rate limiter persistente/condiviso e monitoraggio dei consumi e dei limiti del progetto OpenAI.
 
 La chat fornisce informazioni generali e non sostituisce un medico o un professionista qualificato. Le statistiche restano sul dispositivo.
+
+## Deploy automatico
+Ogni aggiornamento pubblicato sul branch `main` avvia un nuovo deploy Netlify, se il sito è collegato a questa repository.
