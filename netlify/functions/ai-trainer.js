@@ -61,7 +61,7 @@ exports.handler = async (event) => {
     const answer=outputText(data);
     if (!answer) return {statusCode:502,headers,body:JSON.stringify({error:"La risposta AI è vuota. Riprova."})};
     if (action === "generate_plan") {
-      let result; try { const cleaned=answer.trim().replace(/^```(?:json)?\\s*/i,"").replace(/\\s*```$/,""); result=JSON.parse(cleaned); } catch { console.error("AI plan JSON parse failed",answer.slice(0,500)); return {statusCode:502,headers,body:JSON.stringify({error:"La risposta AI non è arrivata in formato scheda. Riprova."})}; }
+      let result; try { const cleaned=answer.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""); result=JSON.parse(cleaned); } catch { console.error("AI plan JSON parse failed",answer.slice(0,500)); return {statusCode:502,headers,body:JSON.stringify({error:"La risposta AI non è arrivata in formato scheda. Riprova."})}; }
       if (!Array.isArray(result.plan) || result.plan.length<1 || result.plan.length>8) return {statusCode:502,headers,body:JSON.stringify({error:"La scheda generata non è valida. Riprova."})};
       const plan=result.plan.map(item=>({name:String(item.name || "Esercizio").slice(0,80),how:String(item.how || "").slice(0,300),dose:String(item.dose || "").slice(0,80),muscle:String(item.muscle || "Generale").slice(0,60)}));
       return {statusCode:200,headers,body:JSON.stringify({title:String(result.title || "La tua scheda AI").slice(0,80),summary:String(result.summary || "Scheda generata in base al tuo profilo.").slice(0,240),plan})};
