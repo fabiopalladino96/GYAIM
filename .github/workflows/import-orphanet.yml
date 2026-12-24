@@ -28,7 +28,7 @@ jobs:
           from openpyxl import load_workbook
           from pathlib import Path
 
-          url = "https://www.orpha.net/orphacom/cahiers/docs/IT/List_of_rare_diseases_it_2026.xlsx"
+          url = "http://www.orpha.net/orphacom/cahiers/docs/IT/List_of_rare_diseases_it_2026.xlsx"
           request = urllib.request.Request(url, headers={"User-Agent": "GYAIM-Orphanet-import/1.0"})
           with urllib.request.urlopen(request, timeout=60) as response:
               data = response.read()
