@@ -44,7 +44,7 @@ exports.handler = async (event) => {
   const submittedMessage=typeof payload.message === "string" ? payload.message : "";
   const submittedLimits=payload.profile && typeof payload.profile.limits === "string" ? payload.profile.limits : "";
   const submittedHistory=Array.isArray(payload.history) ? payload.history.map(item => item && typeof item.content === "string" ? item.content : "").join(" ") : "";
-  if (healthPattern.test(submittedMessage) || healthPattern.test(submittedLimits) || healthPattern.test(submittedHistory)) return {statusCode:403,headers,body:JSON.stringify({error:"Per sicurezza, GYAIM non fornisce consigli fitness personalizzati quando vengono indicate patologie, infortuni o condizioni di salute. Rivolgiti al medico o a un professionista sanitario."})};
+  if (healthPattern.test(submittedMessage) || healthPattern.test(submittedLimits) || healthPattern.test(submittedHistory)) return {statusCode:403,headers,body:JSON.stringify({error:"Per la tua sicurezza, contatta il medico o un professionista sanitario prima di svolgere attività fisica."})};
   let input,instructions,maxOutputTokens;
   if (action === "generate_plan") {
     const p=safeProfile(payload.profile);
