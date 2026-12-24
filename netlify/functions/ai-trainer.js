@@ -40,11 +40,11 @@ exports.handler = async (event) => {
   let payload;
   try { payload=JSON.parse(event.body || "{}"); } catch { return {statusCode:400,headers,body:JSON.stringify({error:"Richiesta non valida."})}; }
   const action=payload.action === "generate_plan" ? "generate_plan" : "chat";
-  const healthPattern=/\b(diabete|diabet\w*|obes\w*|ipertension\w*|cardiopat\w*|patolog\w*|infortun\w*|ernia|protes\w*|artrit\w*|artros\w*|epiless\w*|tumor\w*|cancro|gravid\w*|insulin\w*|amputat\w*|amputazion\w*|arto\s+mancante|senza\s+(?:un\s+)?(?:piede|gamba|braccio|arto)|manca\s+(?:un\s+)?(?:piede|gamba|braccio|arto)|disabil\w*|disabile|sedia\s+a\s+rotelle|parapleg\w*|tetrapleg\w*|emipleg\w*|sclerosi\s+multipla|parkinson|trapiant\w*|chemioterap\w*|radioterap\w*|operat\w*|intervent\w*\s+chirurg\w*|malattia\s+cronica|condizione\s+medica|problemi?\s+di\s+salute|amputazion\w*|disabil\w*|parapleg\w*|tetrapleg\w*|emipleg\w*|sclerosi\s+multipla|parkinson|protesi\s+(?:di\\s+)?(?:arto|gamba|braccio|anca|ginocchio)|problemi?\s+(?:al|di)\s+(?:cuore|schiena|ginocchio|anca))\b/i;
+  const {hasHealthDisclosure}=require("./health-safety");
   const submittedMessage=typeof payload.message === "string" ? payload.message : "";
   const submittedLimits=payload.profile && typeof payload.profile.limits === "string" ? payload.profile.limits : "";
   const submittedHistory=Array.isArray(payload.history) ? payload.history.map(item => item && typeof item.content === "string" ? item.content : "").join(" ") : "";
-  if (healthPattern.test(submittedMessage) || healthPattern.test(submittedLimits) || healthPattern.test(submittedHistory)) return {statusCode:403,headers,body:JSON.stringify({error:"Per la tua sicurezza, contatta il medico o un professionista sanitario prima di svolgere attività fisica."})};
+  if (hasHealthDisclosure(submittedMessage) || hasHealthDisclosure(submittedLimits) || hasHealthDisclosure(submittedHistory)) return {statusCode:403,headers,body:JSON.stringify({error:"Per la tua sicurezza, contatta il medico o un professionista sanitario prima di svolgere attività fisica."})};
   let input,instructions,maxOutputTokens;
   if (action === "generate_plan") {
     const p=safeProfile(payload.profile);
