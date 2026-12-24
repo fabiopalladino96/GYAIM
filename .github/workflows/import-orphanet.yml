@@ -1,0 +1,79 @@
+name: Import Orphanet Italian terminology
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-orphanet.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-orphanet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and extract Italian Orphanet terms
+        run: |
+          python -m pip install --upgrade pip openpyxl
+          python - <<'PY'
+          import json, re, unicodedata, urllib.request
+          from openpyxl import load_workbook
+          from pathlib import Path
+
+          url = "https://www.orpha.net/orphacom/cahiers/docs/IT/List_of_rare_diseases_it_2026.xlsx"
+          request = urllib.request.Request(url, headers={"User-Agent": "GYAIM-Orphanet-import/1.0"})
+          with urllib.request.urlopen(request, timeout=60) as response:
+              data = response.read()
+
+          source = Path("/tmp/orphanet-it-2026.xlsx")
+          source.write_bytes(data)
+          workbook = load_workbook(source, read_only=True, data_only=True)
+          sheet_name = "List_active_alphabethical_order"
+          if sheet_name not in workbook.sheetnames:
+              raise RuntimeError("Expected Orphanet worksheet not found: " + ", ".join(workbook.sheetnames))
+          sheet = workbook[sheet_name]
+          headers = [str(cell.value or "").strip().lower() for cell in next(sheet.iter_rows(min_row=1, max_row=1))]
+          try:
+              label_index = headers.index("label")
+          except ValueError:
+              raise RuntimeError("Orphanet 'label' column not found: " + repr(headers))
+
+          terms = set()
+          for row in sheet.iter_rows(min_row=2, values_only=True):
+              if label_index >= len(row) or not row[label_index]:
+                  continue
+              raw = str(row[label_index]).strip()
+              normalized = unicodedata.normalize("NFD", raw)
+              normalized = "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
+              normalized = re.sub(r"[^a-zA-Z0-9]+", " ", normalized).lower().strip()
+              if len(normalized) >= 8:
+                  terms.add(normalized)
+
+          output = {
+              "source": "Orphanet Nomenclature Pack / Italian list of rare diseases, July 2026",
+              "source_url": url,
+              "license": "CC BY 4.0",
+              "generated_at": "2026",
+              "terms": sorted(terms)
+          }
+          Path("netlify/functions/orphanet-it-2026-terms.json").write_text(
+              json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n",
+              encoding="utf-8"
+          )
+          print(f"Generated {len(terms)} normalized Italian terms")
+          PY
+      - name: Commit generated terminology
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add netlify/functions/orphanet-it-2026-terms.json
+          git commit -m "Add Orphanet Italian 2026 terminology" || echo "No changes to commit"
+          git push
