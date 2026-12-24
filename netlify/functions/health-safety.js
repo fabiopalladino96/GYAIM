@@ -43,7 +43,7 @@ function hasHealthDisclosure(value) {
   }
   return TERMS.some(term => {
     const normalized=normalize(term);
-    return normalized.length >= 5 ? text.includes(normalized) : false;
+    return normalized.length >= 4 ? text.includes(normalized) : false;
   });
 }
 module.exports={hasHealthDisclosure};
