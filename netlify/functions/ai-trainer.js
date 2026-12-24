@@ -40,6 +40,11 @@ exports.handler = async (event) => {
   let payload;
   try { payload=JSON.parse(event.body || "{}"); } catch { return {statusCode:400,headers,body:JSON.stringify({error:"Richiesta non valida."})}; }
   const action=payload.action === "generate_plan" ? "generate_plan" : "chat";
+  const healthPattern=/\\b(diabete|diabet\\w*|obes\\w*|ipertension\\w*|cardiopat\\w*|patolog\\w*|infortun\\w*|ernia|protes\\w*|artrit\\w*|artros\\w*|epiless\\w*|tumor\\w*|cancro|gravid\\w*|insulin\\w*|problemi?\\s+(?:al|di)\\s+(?:cuore|schiena|ginocchio|anca))\\b/i;
+  const submittedMessage=typeof payload.message === "string" ? payload.message : "";
+  const submittedLimits=payload.profile && typeof payload.profile.limits === "string" ? payload.profile.limits : "";
+  const submittedHistory=Array.isArray(payload.history) ? payload.history.map(item => item && typeof item.content === "string" ? item.content : "").join(" ") : "";
+  if (healthPattern.test(submittedMessage) || healthPattern.test(submittedLimits) || healthPattern.test(submittedHistory)) return {statusCode:403,headers,body:JSON.stringify({error:"Per sicurezza, GYAIM non fornisce consigli fitness personalizzati quando vengono indicate patologie, infortuni o condizioni di salute. Rivolgiti al medico o a un professionista sanitario."})};
   let input,instructions,maxOutputTokens;
   if (action === "generate_plan") {
     const p=safeProfile(payload.profile);
